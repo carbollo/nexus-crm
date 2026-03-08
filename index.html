@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --bg-primary: #0a0a0f;
+    --bg-secondary: #111118;
+    --bg-card: #16161f;
+    --bg-hover: #1e1e2a;
+    --border: #2a2a3a;
+    --border-light: #3a3a50;
+    --accent: #6c63ff;
+    --accent-2: #ff6584;
+    --accent-3: #43e97b;
+    --accent-4: #f7971e;
+    --text-primary: #f0f0ff;
+    --text-secondary: #8888aa;
+    --text-muted: #55556a;
+    --sidebar-w: 240px;
+    --header-h: 60px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; font-family: 'DM Sans', sans-serif; background: var(--bg-primary); color: var(--text-primary); overflow: hidden; }
+
+  /* ── LAYOUT ── */
+  #app { display: flex; height: 100vh; }
+  #sidebar { width: var(--sidebar-w); background: var(--bg-secondary); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; z-index: 100; }
+  #main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  #topbar { height: var(--header-h); background: var(--bg-secondary); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 24px; gap: 16px; flex-shrink: 0; }
+  #content { flex: 1; overflow-y: auto; padding: 28px; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── SIDEBAR ── */
+  .logo { padding: 20px 20px 16px; border-bottom: 1px solid var(--border); }
+  .logo-text { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px; background: linear-gradient(135deg, #6c63ff, #ff6584); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -0.5px; }
+  .logo-sub { font-size: 10px; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+
+  .nav-section { padding: 12px 12px 4px; }
+  .nav-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); padding: 0 8px 6px; font-weight: 600; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; cursor: pointer; transition: all .15s; color: var(--text-secondary); font-size: 13.5px; font-weight: 400; position: relative; }
+  .nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .nav-item.active { background: linear-gradient(135deg, rgba(108,99,255,.18), rgba(255,101,132,.08)); color: var(--text-primary); }
+  .nav-item.active::before { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 3px; height: 20px; background: linear-gradient(180deg, #6c63ff, #ff6584); border-radius: 0 3px 3px 0; }
+  .nav-item i { width: 18px; text-align: center; font-size: 13px; }
+  .nav-badge { margin-left: auto; background: var(--accent-2); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 10px; font-weight: 700; }
+  .nav-badge.green { background: var(--accent-3); color: #000; }
+
+  .sidebar-footer { margin-top: auto; padding: 12px; border-top: 1px solid var(--border); }
+  .user-card { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; cursor: pointer; transition: all .15s; }
+  .user-card:hover { background: var(--bg-hover); }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #6c63ff, #ff6584); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+  .user-info .name { font-size: 13px; font-weight: 500; }
+  .user-info .role { font-size: 11px; color: var(--text-muted); }
+
+  /* ── TOPBAR ── */
+  .search-bar { flex: 1; max-width: 400px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; display: flex; align-items: center; padding: 0 14px; gap: 10px; height: 36px; }
+  .search-bar input { background: none; border: none; outline: none; color: var(--text-primary); font-size: 13px; font-family: inherit; flex: 1; }
+  .search-bar input::placeholder { color: var(--text-muted); }
+  .search-bar i { color: var(--text-muted); font-size: 13px; }
+  .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .icon-btn { width: 36px; height: 36px; border-radius: 8px; background: var(--bg-card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .15s; color: var(--text-secondary); font-size: 14px; position: relative; }
+  .icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .icon-btn .dot { position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; background: var(--accent-2); border-radius: 50%; border: 1px solid var(--bg-secondary); }
+  .page-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 4px; background: var(--bg-card); border-radius: 10px; padding: 4px; border: 1px solid var(--border); }
+  .tab { padding: 7px 16px; border-radius: 7px; cursor: pointer; font-size: 13px; color: var(--text-secondary); transition: all .15s; font-weight: 500; white-space: nowrap; }
+  .tab.active { background: var(--accent); color: #fff; }
+  .tab:hover:not(.active) { color: var(--text-primary); background: var(--bg-hover); }
+
+  /* ── CARDS ── */
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; }
+  .card-header { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .card-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; }
+  .card-body { padding: 20px; }
+
+  /* ── STATS ── */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; position: relative; overflow: hidden; transition: transform .2s; }
+  .stat-card:hover { transform: translateY(-2px); }
+  .stat-card::after { content: ''; position: absolute; top: 0; right: 0; width: 60px; height: 60px; border-radius: 0 14px 0 60px; opacity: .12; }
+  .stat-card.c1::after { background: #6c63ff; }
+  .stat-card.c2::after { background: #ff6584; }
+  .stat-card.c3::after { background: #43e97b; }
+  .stat-card.c4::after { background: #f7971e; }
+  .stat-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; margin-bottom: 14px; }
+  .stat-icon.p { background: rgba(108,99,255,.15); color: #6c63ff; }
+  .stat-icon.r { background: rgba(255,101,132,.15); color: #ff6584; }
+  .stat-icon.g { background: rgba(67,233,123,.15); color: #43e97b; }
+  .stat-icon.o { background: rgba(247,151,30,.15); color: #f7971e; }
+  .stat-value { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; line-height: 1; }
+  .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+  .stat-change { font-size: 11px; margin-top: 10px; display: flex; align-items: center; gap: 4px; }
+  .stat-change.up { color: #43e97b; }
+  .stat-change.down { color: #ff6584; }
+
+  /* ── GRID LAYOUTS ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+
+  /* ── PIPELINE / KANBAN ── */
+  .pipeline { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 8px; }
+  .pipeline-col { min-width: 230px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .pipeline-col-header { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+  .pipeline-col-title { font-size: 12px; font-weight: 600; letter-spacing: .5px; }
+  .pipeline-count { font-size: 11px; background: var(--bg-hover); padding: 2px 8px; border-radius: 10px; color: var(--text-secondary); }
+  .pipeline-col-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .deal-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 10px; padding: 12px; cursor: pointer; transition: all .15s; }
+  .deal-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .deal-name { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .deal-meta { display: flex; align-items: center; justify-content: space-between; }
+  .deal-value { font-size: 13px; font-weight: 700; color: #43e97b; }
+  .deal-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
+  .tag { font-size: 10px; padding: 2px 7px; border-radius: 5px; font-weight: 600; }
+  .tag.blue { background: rgba(108,99,255,.2); color: #9d97ff; }
+  .tag.pink { background: rgba(255,101,132,.2); color: #ff8fab; }
+  .tag.green { background: rgba(67,233,123,.2); color: #43e97b; }
+  .tag.orange { background: rgba(247,151,30,.2); color: #f7971e; }
+  .tag.red { background: rgba(255,60,60,.2); color: #ff6b6b; }
+  .deal-avatar { width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, #6c63ff, #ff6584); display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; }
+
+  /* ── CONTACTS TABLE ── */
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th { padding: 10px 16px; text-align: left; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; border-bottom: 1px solid var(--border); }
+  .data-table td { padding: 12px 16px; font-size: 13px; border-bottom: 1px solid var(--border); }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--bg-hover); }
+  .contact-name { display: flex; align-items: center; gap: 10px; }
+  .contact-avatar { width: 30px; height: 30px; border-radius: 50%; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .status-dot.active { background: #43e97b; box-shadow: 0 0 6px #43e97b88; }
+  .status-dot.inactive { background: var(--text-muted); }
+  .status-dot.warm { background: #f7971e; box-shadow: 0 0 6px #f7971e88; }
+  .score-bar { width: 60px; height: 6px; background: var(--bg-hover); border-radius: 3px; overflow: hidden; }
+  .score-fill { height: 100%; border-radius: 3px; }
+
+  /* ── BUTTONS ── */
+  .btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; font-family: inherit; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #7d75ff; transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: var(--text-secondary); border: 1px solid var(--border); }
+  .btn-ghost:hover { color: var(--text-primary); border-color: var(--border-light); }
+  .btn-sm { padding: 5px 12px; font-size: 12px; border-radius: 7px; }
+  .btn-danger { background: rgba(255,60,60,.15); color: #ff6b6b; border: 1px solid rgba(255,60,60,.2); }
+  .btn-success { background: rgba(67,233,123,.15); color: #43e97b; border: 1px solid rgba(67,233,123,.2); }
+
+  /* ── PAGES ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── MINI CHART ── */
+  .mini-chart { display: flex; align-items: flex-end; gap: 3px; height: 40px; }
+  .bar { flex: 1; border-radius: 3px 3px 0 0; transition: all .3s; cursor: pointer; }
+  .bar:hover { opacity: .8; }
+
+  /* ── ACTIVITY FEED ── */
+  .activity-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+  .activity-text { font-size: 13px; line-height: 1.5; }
+  .activity-time { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ── AUTOMATION ── */
+  .flow-node { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all .15s; }
+  .flow-node:hover { border-color: var(--accent); }
+  .flow-node.trigger { border-color: #6c63ff; background: rgba(108,99,255,.07); }
+  .flow-node.action { border-color: #43e97b; background: rgba(67,233,123,.07); }
+  .flow-node.condition { border-color: #f7971e; background: rgba(247,151,30,.07); }
+  .flow-connector { width: 2px; height: 24px; background: var(--border); margin: 0 auto; position: relative; }
+  .flow-connector::after { content: '▼'; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); font-size: 8px; color: var(--text-muted); }
+  .node-icon { width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+
+  /* ── CALENDAR ── */
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 12px; cursor: pointer; transition: all .15s; }
+  .cal-day:hover { background: var(--bg-hover); }
+  .cal-day.today { background: var(--accent); color: #fff; font-weight: 700; }
+  .cal-day.has-event { position: relative; }
+  .cal-day.has-event::after { content: ''; position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; background: #ff6584; border-radius: 50%; }
+  .cal-day.other-month { color: var(--text-muted); }
+  .cal-header-day { text-align: center; font-size: 10px; color: var(--text-muted); padding: 4px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* ── PROGRESS RING ── */
+  .ring-container { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+  .ring-label { position: absolute; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; }
+
+  /* ── INBOX ── */
+  .inbox-list { display: flex; flex-direction: column; }
+  .inbox-item { display: flex; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--border); cursor: pointer; transition: all .15s; }
+  .inbox-item:hover { background: var(--bg-hover); }
+  .inbox-item.unread { border-left: 3px solid var(--accent); }
+  .inbox-preview { font-size: 12px; color: var(--text-secondary); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+  .inbox-time { font-size: 11px; color: var(--text-muted); margin-left: auto; flex-shrink: 0; }
+
+  /* ── FORM ── */
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; display: block; font-weight: 500; }
+  .form-input { width: 100%; background: var(--bg-hover); border: 1px solid var(--border); border-radius: 9px; padding: 9px 14px; color: var(--text-primary); font-size: 13px; font-family: inherit; outline: none; transition: border-color .15s; }
+  .form-input:focus { border-color: var(--accent); }
+  .form-select { width: 100%; background: var(--bg-hover); border: 1px solid var(--border); border-radius: 9px; padding: 9px 14px; color: var(--text-primary); font-size: 13px; font-family: inherit; outline: none; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* ── REPORTS ── */
+  .funnel { display: flex; flex-direction: column; gap: 6px; }
+  .funnel-step { border-radius: 8px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+  .funnel-step .label { font-weight: 600; }
+  .funnel-step .count { color: var(--text-secondary); font-size: 12px; }
+
+  /* ── NOTIFICATIONS ── */
+  .notification-panel { position: fixed; top: 68px; right: 16px; width: 340px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 14px; z-index: 200; box-shadow: 0 20px 60px rgba(0,0,0,.6); display: none; }
+  .notification-panel.show { display: block; }
+  .notif-item { display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: all .15s; }
+  .notif-item:hover { background: var(--bg-hover); }
+  .notif-item:last-child { border-bottom: none; }
+
+  /* ── CHIPS/TAGS ── */
+  .source-badge { font-size: 10px; padding: 3px 8px; border-radius: 6px; font-weight: 600; }
+  .source-badge.web { background: rgba(108,99,255,.2); color: #9d97ff; }
+  .source-badge.phone { background: rgba(67,233,123,.2); color: #43e97b; }
+  .source-badge.email { background: rgba(247,151,30,.2); color: #f7971e; }
+  .source-badge.social { background: rgba(255,101,132,.2); color: #ff8fab; }
+
+  /* ── SPARKLINE ── */
+  .sparkline { display: flex; align-items: flex-end; gap: 2px; height: 28px; }
+  .spark-bar { width: 4px; border-radius: 2px 2px 0 0; }
+
+  /* ── MODAL ── */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 300; display: none; align-items: center; justify-content: center; }
+  .modal-overlay.show { display: flex; }
+  .modal { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 18px; width: 520px; max-height: 80vh; overflow-y: auto; }
+  .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; }
+  .modal-body { padding: 24px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+
+  /* ── CAMPAIGN ── */
+  .campaign-item { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+  .campaign-item:hover { background: var(--bg-hover); cursor: pointer; }
+  .campaign-progress { flex: 1; max-width: 120px; }
+  .progress-bar { height: 5px; background: var(--bg-hover); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; gap: 12px; font-size: 13px; z-index: 500; box-shadow: 0 10px 40px rgba(0,0,0,.5); transform: translateY(100px); opacity: 0; transition: all .3s; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-left: 3px solid #43e97b; }
+  .toast.info { border-left: 3px solid #6c63ff; }
+
+  /* Animations */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .page.active { animation: fadeIn .2s ease; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .5; } }
+  .pulse { animation: pulse 2s infinite; }
+
+  /* REPORTING CHART BARS */
+  .chart-bars { display: flex; align-items: flex-end; gap: 8px; height: 120px; padding: 0 4px; }
+  .chart-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .chart-bar { width: 100%; border-radius: 5px 5px 0 0; transition: all .3s; cursor: pointer; }
+  .chart-bar:hover { opacity: .8; }
+  .chart-bar-label { font-size: 10px; color: var(--text-muted); }
+
+  .section-divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+  /* Responsive padding */
+  #content { scrollbar-gutter: stable; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside id="sidebar">
+    <div class="logo">
+      <div class="logo-text">NEXUS</div>
+      <div class="logo-sub">CRM Platform</div>
+    </div>
+
+    <div style="flex:1;overflow-y:auto;padding-bottom:8px;">
+      <div class="nav-section">
+        <div class="nav-label">Principal</div>
+        <div class="nav-item active" onclick="nav('dashboard',this)"><i class="fas fa-chart-pie"></i> Dashboard</div>
+        <div class="nav-item" onclick="nav('contacts',this)"><i class="fas fa-users"></i> Contactos <span class="nav-badge green">1.2k</span></div>
+        <div class="nav-item" onclick="nav('pipeline',this)"><i class="fas fa-layer-group"></i> Pipeline</div>
+        <div class="nav-item" onclick="nav('inbox',this)"><i class="fas fa-inbox"></i> Bandeja <span class="nav-badge">12</span></div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">Marketing</div>
+        <div class="nav-item" onclick="nav('campaigns',this)"><i class="fas fa-bullhorn"></i> Campañas</div>
+        <div class="nav-item" onclick="nav('automation',this)"><i class="fas fa-robot"></i> Automatización</div>
+        <div class="nav-item" onclick="nav('funnels',this)"><i class="fas fa-filter"></i> Embudos</div>
+        <div class="nav-item" onclick="nav('email',this)"><i class="fas fa-envelope"></i> Email Marketing</div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">Ventas</div>
+        <div class="nav-item" onclick="nav('calendar',this)"><i class="fas fa-calendar-alt"></i> Calendario</div>
+        <div class="nav-item" onclick="nav('tasks',this)"><i class="fas fa-check-circle"></i> Tareas <span class="nav-badge">5</span></div>
+        <div class="nav-item" onclick="nav('reports',this)"><i class="fas fa-chart-line"></i> Reportes</div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">Configuración</div>
+        <div class="nav-item" onclick="nav('settings',this)"><i class="fas fa-cog"></i> Ajustes</div>
+        <div class="nav-item" onclick="nav('integrations',this)"><i class="fas fa-plug"></i> Integraciones</div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="avatar">JM</div>
+        <div class="user-info">
+          <div class="name">Juan Martínez</div>
+          <div class="role">Administrador</div>
+        </div>
+        <i class="fas fa-chevron-up" style="margin-left:auto;color:var(--text-muted);font-size:10px;"></i>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN ═══ -->
+  <div id="main">
+    <div id="topbar">
+      <span class="page-title" id="page-title">Dashboard</span>
+      <div class="search-bar" style="position:relative;">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Buscar contactos, deals, campañas… (⌘K)" id="topbar-search" onfocus="openSearch()">
+        <span style="font-size:10px;color:var(--text-muted);background:var(--bg-hover);padding:2px 6px;border-radius:5px;">⌘K</span>
+      </div>
+      <div class="topbar-actions">
+        <div class="icon-btn" onclick="toggleNotif()"><i class="fas fa-bell"></i><div class="dot" id="notif-dot"></div></div>
+        <div class="icon-btn"><i class="fas fa-question-circle"></i></div>
+        <button class="btn btn-primary btn-sm" onclick="showModal()"><i class="fas fa-plus"></i> Nuevo</button>
+        <div class="avatar" style="width:34px;height:34px;cursor:pointer;">JM</div>
+      </div>
+    </div>
+
+    <div id="content">
+
+      <!-- ════════════ DASHBOARD ════════════ -->
+      <div class="page active" id="page-dashboard">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+          <div>
+            <h1 style="font-family:Syne;font-size:22px;font-weight:800;">Buenos días, Juan 👋</h1>
+            <p style="color:var(--text-secondary);font-size:13px;margin-top:4px;">Aquí está el resumen de hoy — 8 de marzo, 2026</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-ghost btn-sm" onclick="showToast('Filtro: esta semana','info')"><i class="fas fa-calendar-week"></i> Esta semana</button>
+            <button class="btn btn-ghost btn-sm" onclick="showToast('Exportando datos…','info')"><i class="fas fa-download"></i> Exportar</button>
+          </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats-grid">
+          <div class="stat-card c1">
+            <div class="stat-icon p"><i class="fas fa-users"></i></div>
+            <div class="stat-value">1,248</div>
+            <div class="stat-label">Contactos Totales</div>
+            <div class="stat-change up"><i class="fas fa-arrow-up"></i> +12.5% vs mes anterior</div>
+          </div>
+          <div class="stat-card c2">
+            <div class="stat-icon r"><i class="fas fa-dollar-sign"></i></div>
+            <div class="stat-value">$84,250</div>
+            <div class="stat-label">Revenue del Mes</div>
+            <div class="stat-change up"><i class="fas fa-arrow-up"></i> +8.3% vs mes anterior</div>
+          </div>
+          <div class="stat-card c3">
+            <div class="stat-icon g"><i class="fas fa-handshake"></i></div>
+            <div class="stat-value">34</div>
+            <div class="stat-label">Deals Cerrados</div>
+            <div class="stat-change down"><i class="fas fa-arrow-down"></i> -2.1% vs mes anterior</div>
+          </div>
+          <div class="stat-card c4">
+            <div class="stat-icon o"><i class="fas fa-envelope-open"></i></div>
+            <div class="stat-value">67.4%</div>
+            <div class="stat-label">Tasa de Apertura</div>
+            <div class="stat-change up"><i class="fas fa-arrow-up"></i> +4.8% vs mes anterior</div>
+          </div>
+        </div>
+
+        <!-- MIDDLE ROW -->
+        <div class="grid-3" style="margin-bottom:20px;">
+          <!-- REVENUE CHART -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Revenue Mensual</span>
+              <div class="tabs" style="padding:3px;">
+                <div class="tab active" style="padding:4px 12px;font-size:12px;">6M</div>
+                <div class="tab" style="padding:4px 12px;font-size:12px;" onclick="this.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));this.classList.add('active')">1A</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div style="margin-bottom:12px;">
+                <span style="font-family:Syne;font-size:26px;font-weight:800;">$84,250</span>
+                <span style="font-size:12px;color:#43e97b;margin-left:8px;">↑ 8.3%</span>
+              </div>
+              <div class="chart-bars">
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:50%;background:rgba(108,99,255,.4);"></div><div class="chart-bar-label">Oct</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:65%;background:rgba(108,99,255,.5);"></div><div class="chart-bar-label">Nov</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:55%;background:rgba(108,99,255,.45);"></div><div class="chart-bar-label">Dic</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:75%;background:rgba(108,99,255,.55);"></div><div class="chart-bar-label">Ene</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:70%;background:rgba(108,99,255,.5);"></div><div class="chart-bar-label">Feb</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:90%;background:linear-gradient(180deg,#6c63ff,#9d97ff);"></div><div class="chart-bar-label">Mar</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- QUICK STATS COL -->
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="card" style="flex:1;">
+              <div class="card-body" style="display:flex;align-items:center;gap:16px;">
+                <div style="position:relative;display:inline-flex;">
+                  <svg width="70" height="70" style="transform:rotate(-90deg);">
+                    <circle cx="35" cy="35" r="28" fill="none" stroke="var(--border)" stroke-width="6"/>
+                    <circle cx="35" cy="35" r="28" fill="none" stroke="#6c63ff" stroke-width="6" stroke-dasharray="175.9" stroke-dashoffset="44" stroke-linecap="round"/>
+                  </svg>
+                  <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Syne;font-weight:800;font-size:14px;">75%</span>
+                </div>
+                <div>
+                  <div style="font-size:13px;font-weight:600;">Meta Mensual</div>
+                  <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">$84k / $112k</div>
+                  <div style="font-size:11px;color:#43e97b;margin-top:4px;">↑ En camino</div>
+                </div>
+              </div>
+            </div>
+            <div class="card" style="flex:1;">
+              <div class="card-body">
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Leads por fuente</div>
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+                    <div style="width:8px;height:8px;border-radius:50%;background:#6c63ff;flex-shrink:0;"></div>
+                    <span style="flex:1;">Orgánico</span><span style="font-weight:700;">42%</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+                    <div style="width:8px;height:8px;border-radius:50%;background:#ff6584;flex-shrink:0;"></div>
+                    <span style="flex:1;">Paid Ads</span><span style="font-weight:700;">28%</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+                    <div style="width:8px;height:8px;border-radius:50%;background:#43e97b;flex-shrink:0;"></div>
+                    <span style="flex:1;">Referidos</span><span style="font-weight:700;">18%</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+                    <div style="width:8px;height:8px;border-radius:50%;background:#f7971e;flex-shrink:0;"></div>
+                    <span style="flex:1;">Social</span><span style="font-weight:700;">12%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM ROW -->
+        <div class="grid-2">
+          <!-- RECENT ACTIVITY -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Actividad Reciente</span>
+              <button class="btn btn-ghost btn-sm" onclick="showToast('Ver toda la actividad','info')">Ver todo</button>
+            </div>
+            <div class="card-body" style="padding:0;">
+              <div class="activity-item" style="padding:12px 20px;">
+                <div class="activity-icon" style="background:rgba(108,99,255,.15);color:#6c63ff;"><i class="fas fa-user-plus"></i></div>
+                <div>
+                  <div class="activity-text"><strong>Carlos Ruiz</strong> fue agregado como nuevo lead</div>
+                  <div class="activity-time">Hace 5 minutos</div>
+                </div>
+              </div>
+              <div class="activity-item" style="padding:12px 20px;">
+                <div class="activity-icon" style="background:rgba(67,233,123,.15);color:#43e97b;"><i class="fas fa-check"></i></div>
+                <div>
+                  <div class="activity-text">Deal <strong>"Proyecto Web Premium"</strong> cerrado — $12,500</div>
+                  <div class="activity-time">Hace 23 minutos</div>
+                </div>
+              </div>
+              <div class="activity-item" style="padding:12px 20px;">
+                <div class="activity-icon" style="background:rgba(247,151,30,.15);color:#f7971e;"><i class="fas fa-envelope"></i></div>
+                <div>
+                  <div class="activity-text">Campaña <strong>"Lanzamiento Q1"</strong> enviada a 2,450 contactos</div>
+                  <div class="activity-time">Hace 1 hora</div>
+                </div>
+              </div>
+              <div class="activity-item" style="padding:12px 20px;">
+                <div class="activity-icon" style="background:rgba(255,101,132,.15);color:#ff6584;"><i class="fas fa-phone"></i></div>
+                <div>
+                  <div class="activity-text"><strong>Ana López</strong> agendó una llamada para mañana 10am</div>
+                  <div class="activity-time">Hace 2 horas</div>
+                </div>
+              </div>
+              <div class="activity-item" style="padding:12px 20px;">
+                <div class="activity-icon" style="background:rgba(108,99,255,.15);color:#6c63ff;"><i class="fas fa-robot"></i></div>
+                <div>
+                  <div class="activity-text">Secuencia de emails activada para <strong>34 leads</strong></div>
+                  <div class="activity-time">Hace 3 horas</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- UPCOMING TASKS -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Tareas Pendientes</span>
+              <button class="btn btn-primary btn-sm" onclick="showModal()"><i class="fas fa-plus"></i> Tarea</button>
+            </div>
+            <div class="card-body" style="padding:0;">
+              <div id="task-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════ CONTACTS ════════════ -->
+      <div class="page" id="page-contacts">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+          <div>
+            <h1 style="font-family:Syne;font-size:22px;font-weight:800;">Contactos</h1>
+            <p style="color:var(--text-secondary);font-size:13px;margin-top:4px;">1,248 contactos en total · 34 nuevos esta semana</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-ghost btn-sm"><i class="fas fa-filter"></i> Filtrar</button>
+            <button class="btn btn-ghost btn-sm"><i class="fas fa-upload"></i> Importar</button>
+            <button class="btn btn-primary btn-sm" onclick="showModal()"><i class="fas fa-plus"></i> Nuevo Contacto</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-bottom:20px;">
+          <div class="tabs">
+            <div class="tab active" onclick="activateTab(this);renderContacts();">Todos</div>
+            <div class="tab" onclick="activateTab(this);renderContacts();">Leads</div>
+            <div class="tab" onclick="activateTab(this);renderContacts();">Clientes</div>
+            <div class="tab" onclick="activateTab(this);renderContacts();">Inactivos</div>
+          </div>
+          <div style="flex:1;"></div>
+          <div class="search-bar" style="max-width:260px;">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Buscar contacto…" oninput="renderContacts()">
+          </div>
+          <button class="btn btn-ghost btn-sm"><i class="fas fa-th"></i></button>
+          <button class="btn btn-ghost btn-sm" style="color:var(--accent);border-color:var(--accent);"><i class="fas fa-list"></i></button>
+        </div>
+
+        <div class="card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th><input type="checkbox" style="accent-color:var(--accent);"></th>
+                <th>Nombre</th>
+                <th>Email</th>
+                <th>Teléfono</th>
+                <th>Estado</th>
+                <th>Fuente</th>
+                <th>Score</th>
+                <th>Fecha</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="contacts-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ════════════ PIPELINE ════════════ -->
+      <div class="page" id="page-pipeline">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+          <div>
+            <h1 style="font-family:Syne;font-size:22px;font-weight:800;">Pipeline de Ventas</h1>
+            <p style="color:var(--text-secondary);font-size:13px;margin-top:4px;">$284,750 en pipeline activo · 89 deals abiertos</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-ghost btn-sm"><i class="fas fa-sliders-h"></i> Pipelines</button>
+            <button class="btn btn-primary btn-sm" onclick="showModal()"><i class="fas fa-plus"></i> Nuevo Deal</button>
+          </div>
+        </div>
+
+        <!-- Pipeline stats -->
+        <div id="pipeline-stats" style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px;">
+          <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;">
+            <div class="pipeline-stat-num" style="font-size:18px;font-weight:800;font-family:Syne;">22</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Nuevos Leads</div>
+          </div>
+          <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;">
+            <div class="pipeline-stat-num" style="font-size:18px;font-weight:800;font-family:Syne;">15</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Calificados</div>
+          </div>
+          <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;">
+            <div class="pipeline-stat-num" style="font-size:18px;font-weight:800;font-family:Syne;">18</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Propuestas</div>
+          </div>
+          <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;">
+            <div class="pipeline-stat-num" style="font-size:18px;font-weight:800;font-family:Syne;">20</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Negociación</div>
+          </div>
+          <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;border-color:#43e97b;">
+            <div class="pipeline-stat-num" style="font-size:18px;font-weight:800;font-family:Syne;color:#43e97b;">34</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Cerrados</div>
+          </div>
+        </div>
+
+        <div class="pipeline" id="pipeline-board"></div>
+      </div>
+
+      <!-- ════════════ INBOX ════════════ -->
+      <div class="page" id="page-inbox">
+        <div style="display:flex;height:calc(100vh - 116px);gap:0;border-radius:14px;overflow:hidden;border:1px solid var(--border);">
+          <!-- LEFT: list -->
+          <div style="width:360px;border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;background:var(--bg-card);">
+            <div style="padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-family:Syne;font-weight:700;font-size:15px;">Bandeja de Entrada</span>
+              <div style="display:flex;gap:6px;">
+                <div class="icon-btn" style="width:30px;height:30px;"><i class="fas fa-filter" style="font-size:11px;"></i></div>
+                <div class="icon-btn" style="width:30px;height:30px;"><i class="fas fa-pen" style="font-size:11px;"></i></div>
+              </div>
+            </div>
+            <div style="padding:10px 12px;border-bottom:1px solid var(--border);">
+              <div class="search-bar" style="height:32px;"><i class="fas fa-search"></i><input type="text" placeholder="Buscar mensajes…"></div>
+            </div>
+            <div style="display:flex;gap:4px;padding:8px 12px;border-bottom:1px solid var(--border);">
+              <div class="tab active" style="font-size:12px;padding:4px 10px;">Todo</div>
+              <div class="tab" style="font-size:12px;padding:4px 10px;" onclick="activateTab(this)">SMS</div>
+              <div class="tab" style="font-size:12px;padding:4px 10px;" onclick="activateTab(this)">Email</div>
+              <div class="tab" style="font-size:12px;padding:4px 10px;" onclick="activateTab(this)">Chat</div>
+            </div>
+            <div style="flex:1;overflow-y:auto;">
+              <div id="inbox-list"></div>
+            </div>
+          </div>
+
+          <!-- RIGHT: conversation -->
+          <div style="flex:1;display:flex;flex-direction:column;background:var(--bg-secondary);" id="conv-panel">
+            <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;">
+              <div class="avatar">MG</div>
+              <div>
+                <div style="font-weight:600;font-size:14px;">María García</div>
+                <div style="font-size:12px;color:var(--text-muted);">maria@example.com · <span style="color:#43e97b;">● Activa ahora</span></div>
+              </div>
+              <div style="margin-left:auto;display:flex;gap:8px;">
+                <button class="btn btn-ghost btn-sm"><i class="fas fa-phone"></i></button>
+                <button class="btn btn-ghost btn-sm"><i class="fas fa-video"></i></button>
+                <button class="btn btn-ghost btn-sm"><i class="fas fa-ellipsis-h"></i></button>
+              </div>
+            </div>
+            <div style="flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;" id="messages-area">
+              <!-- messages rendered by JS -->
+            </div>
+            <div style="padding:16px 20px;border-top:1px solid var(--border);">
+              <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:12px 16px;">
+                <input type="text" placeholder="Escribe un mensaje…" style="background:none;border:none;outline:none;width:100%;color:var(--text-primary);font-family:inherit;font-size:13px;" id="msg-input">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+                  <div style="display:flex;gap:10px;color:var(--text-muted);font-size:14px;">
+                    <i class="fas fa-paperclip" style="cursor:pointer;"></i>
+                    <i class="fas fa-image" style="cursor:pointer;"></i>
+                    <i class="fas fa-smile" style="cursor:pointer;"></i>
+                    <i class="fas fa-bolt" style="cursor:pointer;" title="Quick replies"></i>
+                  </div>
+                  <button class="btn btn-primary btn-sm" onclick="sendMsg()"><i class="fas fa-paper-plane"></i> Enviar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════ CAMPAIGNS ════════════ -->
+      <div class="page" id="page-campaigns">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+          <div>
+            <h1 style="font-family:Syne;font-size:22px;font-weight:800;">Campañas</h1>
+            <p style="color:var(--text-secondary);font-size:13px;margin-top:4px;">12 campañas activas · Última enviada hace 2 horas</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="showToast('Crear campaña: abre el formulario de campaña','info')"><i class="fas fa-plus"></i> Nueva Campaña</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;">
+          <div class="card"><div class="card-body" style="display:flex;align-items:center;gap:14px;">
+            <div style="width:40px;height:40px;border-radius:10px;background:rgba(108,99,255,.15);color:#6c63ff;display:flex;align-items:center;justify-content:center;font-size:16px;"><i class="fas fa-paper-plane"></i></div>
+            <div><div style="font-size:22px;font-weight:800;font-family:Syne;">48,230</div><div style="font-size:12px;color:var(--text-muted);">Emails enviados</div></div>
+          </div></div>
+          <div class="card"><div class="card-body" style="display:flex;align-items:center;gap:14px;">
+            <div style="width:40px;height:40px;border-radius:10px;background:rgba(67,233,123,.15);color:#43e97b;display:flex;align-items:center;justify-content:center;font-size:16px;"><i class="fas fa-envelope-open"></i></div>
+            <div><div style="font-size:22px;font-weight:800;font-family:Syne;">67.4%</div><div style="font-size:12px;color:var(--text-muted);">Tasa de apertura</div></div>
+          </div></div>
+          <div class="card"><div class="card-body" style="display:flex;align-items:center;gap:14px;">
+            <div style="width:40px;height:40px;border-radius:10px;background:rgba(247,151,30,.15);color:#f7971e;display:flex;align-items:center;justify-content:center;font-size:16px;"><i class="fas fa-mouse-pointer"></i></div>
+            <div><div style="font-size:22px;font-weight:800;font-family:Syne;">24.8%</div><div style="font-size:12px;color:var(--text-muted);">Tasa de clics</div></div>
+          </div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Campañas Activas</span>
+            <div class="tabs" style="padding:3px;">
+              <div class="tab active" style="padding:4px 12px;font-size:12px;">Email</div>
+              <div class="tab" style="padding:4px 12px;font-size:12px;" onclick="activateTab(this)">SMS</div>
+              <div class="tab" style="padding:4px 12px;font-size:12px;" onclick="activateTab(this)">Push</div>
+            </div>
+          </div>
+          <div id="campaign-list"></div>
+        </div>
+      </div>
+
+      <!-- ════════════ AUTOMATION ════════════ -->
+      <div class="page" id="page-automation">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+          <div>
+            <h1 style="font-family:Syne;font-size:22px;font-weight:800;">Automatización</h1>
+            <p style="color:var(--text-secondary);font-size:13px;margin-top:4px;">8 flujos activos · 2,340 acciones ejecutadas este mes</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="showToast('Nuevo flujo de automatización','info')"><i class="fas fa-plus"></i> Nuevo Flujo</button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px;letter-spacing:1px;text-transform:uppercase;font-weight:600;">Flujos Activos</div>
+            <div style="display:flex;flex-direction:column;gap:10px;" id="automation-list"></div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px;letter-spacing:1px;text-transform:uppercase;font-weight:600;">Constructor de Flujo — Bienvenida</div>
+            <div style="display:flex;flex-direction:column;align-items:flex-start;gap:0;" id="flow-builder">
+              <div class="flow-node trigger" style="width:100%;">
+                <div class="node-icon" style="background:rgba(108,99,255,.15);color:#6c63ff;"><i class="fas fa-bolt"></i></div>
+                <div><div style="font-size:13px;font-weight:600;">Trigger: Nuevo Lead</div><div style="font-size:11px;color:var(--text-muted);">Cuando se registra un nuevo contacto</div></div>
+              </div>
+              <div class="flow-connector" style="width:2px;height:24px;background:var(--border);margin:0 0 0 28px;position:relative;">
+                <div style="position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);color:var(--text-muted);font-size:8px;">▼</div>
+              </div>
+              <div class="flow-node action" style="width:100%;">
+                <div class="node-icon" style="background:rgba(67,233,123,.15);color:#43e97b;"><i class="fas fa-envelope"></i></div>
+                <div><div style="font-size:13px;font-weight:600;">Enviar Email de Bienvenida</div><div style="font-size:11px;color:var(--text-muted);">Plantilla: "Welcome Series #1"</div></div>
+              </div>
+              <div style="width:2px;height:24px;background:var(--border);margin:0 0 0 28px;"></div>
+              <div class="flow-node condition" style="width:100%;">
+                <div class="node-icon" style="background:rgba(247,151,30,.15);color:#f7971e;"><i class="fas fa-code-branch"></i></div>
+                <div><div style="font-size:13px;font-weight:600;">Condición: ¿Abrió el email?</div><div style="font-size:11px;color:var(--text-muted);">Esperar 24 horas</div></div>
+              </div>
+              <div style="width:2px;height:24px;background:var(--border);margin:0 0 0 28px;"></div>
+              <div class="flow-node action" style="width:100%;">
+                <div class="node-icon" style="background:rgba(67,233,123,.15);color:#43e97b;"><i class="fas fa-sms"></i></div>
+                <div><div style="font-size:13px;font-weight:600;">Enviar SMS de Seguimiento</div><div style="font-size:11px;color:var(--text-muted);">Si: Sí abrió → SMS cálido</div></div>
+              </div>
+              <div style="width:2px;height:24px;background:var(--border);margin:0 0 0 28px;"></div>
+              <div class="flow-node action" style="width:100%;opacity:.6;border-style:dashed;">
+                <div class="node-icon" style="background:var(--bg-hover);color:var(--text-muted);"><i class="fas fa-plus"></i></div>
+                <div><div style="font-size:13px;color:var(--text-muted);">Agregar paso…</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════ FUNNELS ════════════ -->
+      <div class="page" id="page-funnels">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+          <h1 style="font-family:Syne;font-size:22px;font-weight:800;">Embudos de Conversión</h1>
+          <button class="btn btn-primary btn-sm" onclick="showToast('Crear nuevo embudo de conversión','info')"><i class="fas fa-plus"></i> Nuevo Embudo</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+          <div class="card" style="cursor:pointer;transition:all .2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+            <div style="height:120px;background:linear-gradient(135deg,rgba(108,99,255,.2),rgba(255,101,132,.1));border-radius:12px 12px 0 0;display:flex;align-items:center;justify-content:center;font-size:32px;">🚀</div>
+            <div class="card-body">
+              <div style="font-weight:700;font-size:14px;margin-bottom:4px;">Embudo de Lanzamiento</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">Landing Page → Opt-in → Thank You</div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;">
+                <span style="color:var(--text-secondary);">4,250 visitas</span>
+                <span style="color:#43e97b;font-weight:700;">12.4% conv.</span>
+              </div>
+              <div class="progress-bar" style="margin-top:8px;"><div class="progress-fill" style="width:12.4%;background:#43e97b;"></div></div>
+            </div>
+          </div>
+          <div class="card" style="cursor:pointer;transition:all .2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+            <div style="height:120px;background:linear-gradient(135deg,rgba(67,233,123,.2),rgba(108,99,255,.1));border-radius:12px 12px 0 0;display:flex;align-items:center;justify-content:center;font-size:32px;">💎</div>
+            <div class="card-body">
+              <div style="font-weight:700;font-size:14px;margin-bottom:4px;">Sales Funnel Premium</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">Webinar → Oferta → Upsell</div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;">
+                <span style="color:var(--text-secondary);">1,820 visitas</span>
+                <span style="color:#f7971e;font-weight:700;">8.7% conv.</span>
+              </div>
+              <div class="progress-bar" style="margin-top:8px;"><div class="progress-fill" style="width:8.7%;background:#f7971e;"></div></div>
+            </div>
+          </div>
+          <div class="card" style="cursor:pointer;transition:all .2s;border-style:dashed;display:flex;align-items:center;justify-content:center;min-height:200px;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+            <div style="text-align:center;color:var(--text-muted);">
+              <i class="fas fa-plus-circle" style="font-size:28px;margin-bottom:10px;"></i>
+              <div style="font-size:13px;">Crear nuevo embudo</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════ EMAIL ════════════ -->
+      <div class="page" id="page-email">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+          <h1 style="font-family:Syne;font-size:22px;font-weight:800;">Email Marketing</h1>
+          <button class="btn btn-primary btn-sm" onclick="showToast('Editor de email: selecciona plantilla','info')"><i class="fas fa-plus"></i> Crear Email</button>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Plantillas</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px;">
+              <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:all .15s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+                <div style="height:80px;background:linear-gradient(135deg,#1a1a2e,#16213e);display:flex;align-items:center;justify-content:center;font-size:24px;">📧</div>
+                <div style="padding:10px;font-size:12px;font-weight:600;">Newsletter Semanal</div>
+              </div>
+              <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:all .15s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+                <div style="height:80px;background:linear-gradient(135deg,#0f3460,#533483);display:flex;align-items:center;justify-content:center;font-size:24px;">🎯</div>
+                <div style="padding:10px;font-size:12px;font-weight:600;">Oferta Especial</div>
+              </div>
+              <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:all .15s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+                <div style="height:80px;background:linear-gradient(135deg,#1b262c,#0a3d62);display:flex;align-items:center;justify-content:center;font-size:24px;">🤝</div>
+                <div style="padding:10px;font-size:12px;font-weight:600;">Seguimiento</div>
+              </div>
+              <div style="border:1px dashed var(--border);border-radius:10px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;min-height:110px;color:var(--text-muted);font-size:12px;flex-direction:column;gap:6px;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+                <i class="fas fa-plus" style="font-size:18px;"></i>Nueva
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Métricas de Email</span></div>
+            <div class="card-body">
+              <div style="display:flex;flex-direction:column;gap:14px;">
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span>Tasa de Apertura</span><span style="font-weight:700;color:#43e97b;">67.4%</span></div>
+                  <div class="progress-bar" style="height:8px;"><div class="progress-fill" style="width:67.4%;background:linear-gradient(90deg,#43e97b,#38f9d7);"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span>Tasa de Clics</span><span style="font-weight:700;color:#6c63ff;">24.8%</span></div>
+                  <div class="progress-bar" style="height:8px;"><div class="progress-fill" style="width:24.8%;background:linear-gradient(90deg,#6c63ff,#9d97ff);"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span>Tasa de Conversión</span><span style="font-weight:700;color:#f7971e;">8.2%</span></div>
+                  <div class="progress-bar" style="height:8px;"><div class="progress-fill" style="width:8.2%;background:linear-gradient(90deg,#f7971e,#ffd200);"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span>Rebotes</span><span style="font-weight:700;color:#ff6584;">1.8%</span></div>
+                  <div class="progress-bar" style="height:8px;"><div class="progress-fill" style="width:1.8%;background:linear-gradient(90deg,#ff6584,#ff9a9e);"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span>Desuscripciones</span><span style="font-weight:700;color:var(--text-muted);">0.4%</span></div>
+                  <div class="progress-bar" style="height:8px;"><div class="progress-fill" style="width:0.4%;background:var(--text-muted);"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════ CALENDAR ════════════ -->
+      <div class="page" id="page-calendar">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+          <h1 style="font-family:Syne;font-size:22px;font-weight:800;">Calendario</h1>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-ghost btn-sm" onclick="calPrevMonth()"><i class="fas fa-chevron-left"></i></button>
+            <button class="btn btn-ghost btn-sm" id="cal-month-label" style="min-width:120px;">Marzo 2026</button>
+            <button class="btn btn-ghost btn-sm" onclick="calNextMonth()"><i class="fas fa-chevron-right"></i></button>
+            <button class="btn btn-primary btn-sm" onclick="showCalEventModal()"><i class="fas fa-plus"></i> Agendar</button>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-body">
+              <div class="cal-grid" style="margin-bottom:8px;">
+                <div class="cal-header-day">Lun</div><div class="cal-header-day">Mar</div><div class="cal-header-day">Mié</div><div class="cal-header-day">Jue</div><div class="cal-header-day">Vie</div><div class="cal-header-day">Sáb</div><div class="cal-header-day">Dom</div>
+              </div>
+              <div class="cal-grid" id="calendar-grid"></div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="card">
+              <div class="card-header"><span class="card-title">Eventos <span id="cal-events-day-label">de Hoy</span></span></div>
+              <div class="card-body" id="cal-events-list" style="display:flex;flex-direction:column;gap:10px;">
+                <!-- filled by renderCalendar -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════ TASKS ════════════ -->
+      <div class="page" id="page-tasks">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+          <h1 style="font-family:Syne;font-size:22px;font-weight:800;">Tareas</h1>
+          <button class="btn btn-primary btn-sm" onclick="showModal()"><i class="fas fa-plus"></i> Nueva Tarea</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Pendientes</span><span class="nav-badge">5</span></div>
+              <div id="tasks-pending" style="padding:8px;display:flex;flex-direction:column;gap:6px;"></div>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Completadas</span><span class="nav-badge green">12</span></div>
+              <div id="tasks-done" style="padding:8px;display:flex;flex-direction:column;gap:6px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════ REPORTS ════════════ -->
+      <div class="page" id="page-reports">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+          <h1 style="font-family:Syne;font-size:22px;font-weight:800;">Reportes & Analítica</h1>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-ghost btn-sm"><i class="fas fa-calendar-alt"></i> Último mes</button>
+            <button class="btn btn-ghost btn-sm"><i class="fas fa-download"></i> Exportar PDF</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:20px;">
+          <div class="card"><div class="card-header"><span class="card-title">Embudo de Ventas</span></div>
+            <div class="card-body">
+              <div class="funnel">
+                <div class="funnel-step" style="background:rgba(108,99,255,.2);width:100%;"><span class="label">Leads</span><span class="count">1,248</span></div>
+                <div class="funnel-step" style="background:rgba(108,99,255,.3);width:82%;"><span class="label">Calificados</span><span class="count">1,023</span></div>
+                <div class="funnel-step" style="background:rgba(108,99,255,.4);width:60%;"><span class="label">Demos</span><span class="count">748</span></div>
+                <div class="funnel-step" style="background:rgba(108,99,255,.5);width:40%;"><span class="label">Propuestas</span><span class="count">499</span></div>
+                <div class="funnel-step" style="background:#6c63ff;width:22%;"><span class="label">Cerrados</span><span class="count">274</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card"><div class="card-header"><span class="card-title">Conversión por Canal</span></div>
+            <div class="card-body">
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Email</span><span style="font-weight:700;">34%</span></div>
+                  <div class="progress-bar" style="height:7px;"><div class="progress-fill" style="width:34%;background:var(--accent);"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>SMS</span><span style="font-weight:700;">28%</span></div>
+                  <div class="progress-bar" style="height:7px;"><div class="progress-fill" style="width:28%;background:#ff6584;"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Llamada</span><span style="font-weight:700;">22%</span></div>
+                  <div class="progress-bar" style="height:7px;"><div class="progress-fill" style="width:22%;background:#43e97b;"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Chat Web</span><span style="font-weight:700;">16%</span></div>
+                  <div class="progress-bar" style="height:7px;"><div class="progress-fill" style="width:16%;background:#f7971e;"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card"><div class="card-header"><span class="card-title">Top Agentes</span></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="avatar" style="background:linear-gradient(135deg,#6c63ff,#ff6584);">JM</div>
+                <div style="flex:1;"><div style="font-size:13px;font-weight:600;">Juan Martínez</div><div class="progress-bar" style="margin-top:4px;"><div class="progress-fill" style="width:92%;background:linear-gradient(90deg,#6c63ff,#9d97ff);"></div></div></div>
+                <span style="font-size:12px;font-weight:700;color:#43e97b;">$42k</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="avatar" style="background:linear-gradient(135deg,#43e97b,#38f9d7);">AL</div>
+                <div style="flex:1;"><div style="font-size:13px;font-weight:600;">Ana López</div><div class="progress-bar" style="margin-top:4px;"><div class="progress-fill" style="width:74%;background:linear-gradient(90deg,#43e97b,#38f9d7);"></div></div></div>
+                <span style="font-size:12px;font-weight:700;color:#43e97b;">$34k</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="avatar" style="background:linear-gradient(135deg,#f7971e,#ffd200);">CR</div>
+                <div style="flex:1;"><div style="font-size:13px;font-weight:600;">Carlos Ruiz</div><div class="progress-bar" style="margin-top:4px;"><div class="progress-fill" style="width:61%;background:linear-gradient(90deg,#f7971e,#ffd200);"></div></div></div>
+                <span style="font-size:12px;font-weight:700;color:#43e97b;">$28k</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════ SETTINGS ════════════ -->
+      <div class="page" id="page-settings">
+        <h1 style="font-family:Syne;font-size:22px;font-weight:800;margin-bottom:24px;">Ajustes</h1>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Perfil de la Cuenta</span></div>
+            <div class="card-body">
+              <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;">
+                <div class="avatar" style="width:56px;height:56px;font-size:20px;flex-shrink:0;">JM</div>
+                <div>
+                  <button class="btn btn-ghost btn-sm"><i class="fas fa-camera"></i> Cambiar foto</button>
+                  <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">JPG, PNG hasta 2MB</div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Nombre</label><input class="form-input" id="profile-name" value="Juan"></div>
+                <div class="form-group"><label class="form-label">Apellido</label><input class="form-input" id="profile-lastname" value="Martínez"></div>
+              </div>
+              <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="profile-email" value="juan@empresa.com"></div>
+              <div class="form-group"><label class="form-label">Teléfono</label><input class="form-input" id="profile-phone" value="+34 612 345 678"></div>
+              <button class="btn btn-primary" onclick="saveProfile()"><i class="fas fa-save"></i> Guardar Cambios</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Notificaciones</span></div>
+            <div class="card-body">
+              <div style="display:flex;flex-direction:column;gap:14px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div><div style="font-size:13px;font-weight:500;">Nuevos leads</div><div style="font-size:12px;color:var(--text-muted);">Recibe alertas en tiempo real</div></div>
+                  <div onclick="this.classList.toggle('on');this.style.background=this.classList.contains('on')?'var(--accent)':'var(--bg-hover)'" style="width:40px;height:22px;background:var(--accent);border-radius:11px;cursor:pointer;position:relative;transition:all .3s;"><div style="width:16px;height:16px;background:#fff;border-radius:50%;position:absolute;top:3px;right:3px;transition:all .3s;"></div></div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div><div style="font-size:13px;font-weight:500;">Deals cerrados</div><div style="font-size:12px;color:var(--text-muted);">Cuando se cierra un deal</div></div>
+                  <div onclick="this.classList.toggle('on');this.style.background=this.classList.contains('on')?'var(--accent)':'var(--bg-hover)'" style="width:40px;height:22px;background:var(--accent);border-radius:11px;cursor:pointer;position:relative;transition:all .3s;"><div style="width:16px;height:16px;background:#fff;border-radius:50%;position:absolute;top:3px;right:3px;transition:all .3s;"></div></div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div><div style="font-size:13px;font-weight:500;">Recordatorios de tareas</div><div style="font-size:12px;color:var(--text-muted);">30 minutos antes</div></div>
+                  <div onclick="this.classList.toggle('on');this.style.background=this.classList.contains('on')?'var(--accent)':'var(--bg-hover)'" style="width:40px;height:22px;background:var(--bg-hover);border-radius:11px;cursor:pointer;position:relative;transition:all .3s;"><div style="width:16px;height:16px;background:#fff;border-radius:50%;position:absolute;top:3px;left:3px;transition:all .3s;"></div></div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div><div style="font-size:13px;font-weight:500;">Reportes semanales</div><div style="font-size:12px;color:var(--text-muted);">Cada lunes a las 9:00 AM</div></div>
+                  <div onclick="this.classList.toggle('on');this.style.background=this.classList.contains('on')?'var(--accent)':'var(--bg-hover)'" style="width:40px;height:22px;background:var(--accent);border-radius:11px;cursor:pointer;position:relative;transition:all .3s;"><div style="width:16px;height:16px;background:#fff;border-radius:50%;position:absolute;top:3px;right:3px;transition:all .3s;"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════ INTEGRATIONS ════════════ -->
+      <div class="page" id="page-integrations">
+        <h1 style="font-family:Syne;font-size:22px;font-weight:800;margin-bottom:24px;">Integraciones</h1>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;" id="integrations-grid"></div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ════════════ NOTIFICATION PANEL ════════════ -->
+<div class="notification-panel" id="notif-panel">
+  <div style="padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+    <span style="font-family:Syne;font-weight:700;">Notificaciones</span>
+    <span style="font-size:12px;color:var(--accent);cursor:pointer;" onclick="markAllNotifsRead()">Marcar todo leído</span>
+  </div>
+  <div class="notif-item">
+    <div class="activity-icon" style="background:rgba(108,99,255,.15);color:#6c63ff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;"><i class="fas fa-user-plus"></i></div>
+    <div><div style="font-size:13px;font-weight:500;">Nuevo lead: Carlos Ruiz</div><div style="font-size:11px;color:var(--text-muted);">Hace 5 min</div></div>
+  </div>
+  <div class="notif-item">
+    <div class="activity-icon" style="background:rgba(67,233,123,.15);color:#43e97b;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;"><i class="fas fa-check"></i></div>
+    <div><div style="font-size:13px;font-weight:500;">Deal cerrado — $12,500</div><div style="font-size:11px;color:var(--text-muted);">Hace 23 min</div></div>
+  </div>
+  <div class="notif-item">
+    <div class="activity-icon" style="background:rgba(247,151,30,.15);color:#f7971e;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;"><i class="fas fa-bullhorn"></i></div>
+    <div><div style="font-size:13px;font-weight:500;">Campaña Q1 enviada</div><div style="font-size:11px;color:var(--text-muted);">Hace 1 hora</div></div>
+  </div>
+  <div style="padding:12px;text-align:center;border-top:1px solid var(--border);">
+    <span style="font-size:12px;color:var(--accent);cursor:pointer;">Ver todas las notificaciones</span>
+  </div>
+</div>
+
+<!-- ════════════ MODAL (Contacto / Deal / Tarea) ════════════ -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">Nuevo Contacto</span>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal()" style="padding:4px 10px;">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:16px;">
+        <label class="form-label">Crear</label>
+        <select class="form-select" id="modal-type" onchange="switchModalForm(this.value)">
+          <option value="contact">Contacto</option>
+          <option value="deal">Deal</option>
+          <option value="task">Tarea</option>
+        </select>
+      </div>
+      <!-- Form Contacto -->
+      <div id="form-contact">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Nombre *</label><input class="form-input" id="c-name" placeholder="Ej: María"></div>
+          <div class="form-group"><label class="form-label">Apellido *</label><input class="form-input" id="c-lastname" placeholder="Ej: García"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="c-email" placeholder="maria@empresa.com"></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Teléfono</label><input class="form-input" id="c-phone" placeholder="+34 600 000 000"></div>
+          <div class="form-group"><label class="form-label">Fuente</label>
+            <select class="form-select" id="c-source">
+              <option value="web">Web</option><option value="Referido">Referido</option><option value="Paid Ads">Paid Ads</option><option value="phone">Llamada</option><option value="social">Social</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Estado</label>
+          <select class="form-select" id="c-status">
+            <option value="active">Activo</option><option value="warm">Tibio</option><option value="inactive">Inactivo</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Etiquetas</label><input class="form-input" id="c-tags" placeholder="lead, premium, interesado…"></div>
+        <div class="form-group"><label class="form-label">Notas</label><textarea class="form-input" id="c-notes" rows="2" placeholder="Notas…" style="resize:none;"></textarea></div>
+      </div>
+      <!-- Form Deal -->
+      <div id="form-deal" style="display:none;">
+        <div class="form-group"><label class="form-label">Nombre del deal *</label><input class="form-input" id="d-name" placeholder="Ej: Proyecto Web Premium"></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Valor</label><input class="form-input" id="d-value" placeholder="Ej: $12,500"></div>
+          <div class="form-group"><label class="form-label">Etapa</label>
+            <select class="form-select" id="d-stage">
+              <option>Nuevo Lead</option><option>Calificado</option><option>Propuesta</option><option>Negociación</option><option>Cerrado ✓</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Contacto</label>
+          <select class="form-select" id="d-contact"></select>
+        </div>
+      </div>
+      <!-- Form Tarea -->
+      <div id="form-task" style="display:none;">
+        <div class="form-group"><label class="form-label">Descripción *</label><input class="form-input" id="t-text" placeholder="Ej: Llamar a cliente"></div>
+        <div class="form-group"><label class="form-label">Prioridad</label>
+          <select class="form-select" id="t-priority">
+            <option value="high">Alta</option><option value="medium">Media</option><option value="low">Baja</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" id="modal-submit" onclick="submitModalForm()"><i class="fas fa-check"></i> Crear</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Nuevo Evento (Calendario) -->
+<div class="modal-overlay" id="cal-event-modal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal" style="width:380px;">
+    <div class="modal-header">
+      <span class="modal-title">Nuevo evento</span>
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('cal-event-modal').classList.remove('show')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Fecha</label><input type="date" class="form-input" id="cal-event-date"></div>
+      <div class="form-group"><label class="form-label">Título</label><input class="form-input" id="cal-event-title" placeholder="Ej: Llamada con cliente"></div>
+      <div class="form-group"><label class="form-label">Hora</label><input type="time" class="form-input" id="cal-event-time" value="10:00"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('cal-event-modal').classList.remove('show')">Cancelar</button>
+      <button class="btn btn-primary" onclick="addCalEvent()"><i class="fas fa-check"></i> Agendar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><i class="fas fa-check-circle" style="color:#43e97b;"></i><span id="toast-msg"></span></div>
+
+<!-- Búsqueda global (⌘K) -->
+<div class="notification-panel" id="search-panel" style="left:50%;transform:translateX(-50%);top:80px;width:480px;max-height:400px;">
+  <div style="padding:12px 16px;border-bottom:1px solid var(--border);">
+    <input type="text" class="form-input" id="global-search-input" placeholder="Buscar contactos, deals…" style="border:none;padding:8px 0;" oninput="runGlobalSearch(this.value)">
+  </div>
+  <div id="search-results" style="max-height:320px;overflow-y:auto;"></div>
+</div>
+
+<script>
+// ── ESTADO GLOBAL (datos mutables) ──
+let nextContactId = 100;
+let contacts = [
+  {id:1,name:'María García',email:'maria@example.com',phone:'+34 612 111 222',status:'active',source:'web',score:92,date:'2026-03-01',avatar:'MG',color:'#6c63ff'},
+  {id:2,name:'Carlos Ruiz',email:'carlos@startup.io',phone:'+34 623 333 444',status:'warm',source:'social',score:78,date:'2026-03-05',avatar:'CR',color:'#f7971e'},
+  {id:3,name:'Ana López',email:'ana@corp.es',phone:'+34 634 555 666',status:'active',source:'phone',score:85,date:'2026-02-20',avatar:'AL',color:'#43e97b'},
+  {id:4,name:'Pedro Torres',email:'pedro@gmail.com',phone:'+34 645 777 888',status:'inactive',source:'email',score:41,date:'2026-01-15',avatar:'PT',color:'#ff6584'},
+  {id:5,name:'Laura Sánchez',email:'laura@agencia.com',phone:'+34 656 999 000',status:'active',source:'web',score:96,date:'2026-03-07',avatar:'LS',color:'#9d97ff'},
+  {id:6,name:'Miguel Fernández',email:'miguel@tech.io',phone:'+34 667 123 456',status:'warm',source:'social',score:67,date:'2026-03-03',avatar:'MF',color:'#38f9d7'},
+];
+
+let deals = {
+  'Nuevo Lead': [
+    {name:'E-commerce Redesign',value:'$8,500',tags:['blue'],contact:'MG'},
+    {name:'SEO Anual',value:'$3,200',tags:['green'],contact:'CR'},
+  ],
+  'Calificado': [
+    {name:'App Móvil MVP',value:'$22,000',tags:['blue','pink'],contact:'AL'},
+    {name:'Consultoría IT',value:'$5,600',tags:['orange'],contact:'PT'},
+  ],
+  'Propuesta': [
+    {name:'Plataforma SaaS',value:'$48,000',tags:['blue'],contact:'LS'},
+    {name:'Branding 360',value:'$12,400',tags:['pink','green'],contact:'MF'},
+  ],
+  'Negociación': [
+    {name:'Integración CRM',value:'$18,750',tags:['blue'],contact:'MG'},
+  ],
+  'Cerrado ✓': [
+    {name:'Web Premium',value:'$12,500',tags:['green'],contact:'AL'},
+    {name:'Email Marketing Q1',value:'$6,800',tags:['green'],contact:'CR'},
+  ]
+};
+
+let campaigns = [
+  {name:'Lanzamiento Q1 2026',type:'email',status:'Activa',sent:2450,opens:'68%',clicks:'24%',conv:'8.2%',color:'#43e97b'},
+  {name:'Newsletter Marzo',type:'email',status:'Programada',sent:0,opens:'—',clicks:'—',conv:'—',color:'#f7971e'},
+  {name:'Reactivación Inactivos',type:'sms',status:'Activa',sent:890,opens:'91%',clicks:'33%',conv:'12%',color:'#43e97b'},
+  {name:'Webinar Gratuito',type:'email',status:'Borrador',sent:0,opens:'—',clicks:'—',conv:'—',color:'#6c63ff'},
+];
+
+let automations = [
+  {name:'Secuencia Bienvenida',trigger:'Nuevo Lead',actions:5,runs:234,status:true,color:'#6c63ff'},
+  {name:'Follow-up Post Demo',trigger:'Demo Completada',actions:3,runs:89,status:true,color:'#43e97b'},
+  {name:'Recuperar Carrito',trigger:'Abandono',actions:4,runs:567,status:false,color:'#f7971e'},
+  {name:'Re-engagement',trigger:'30 días sin actividad',actions:6,runs:120,status:true,color:'#ff6584'},
+];
+
+let tasks = [
+  {text:'Llamar a Carlos Ruiz para seguimiento',priority:'high',done:false},
+  {text:'Preparar propuesta para proyecto SaaS',priority:'high',done:false},
+  {text:'Revisar métricas de campaña Q1',priority:'medium',done:false},
+  {text:'Actualizar pipeline de ventas',priority:'low',done:false},
+  {text:'Enviar contrato firmado a Ana López',priority:'medium',done:false},
+];
+
+let tasksDone = [
+  {text:'Configurar automatización de bienvenida',priority:'medium',done:true},
+  {text:'Importar lista de 200 contactos',priority:'high',done:true},
+  {text:'Crear plantilla de email mensual',priority:'low',done:true},
+];
+
+let integrations = [
+  {name:'Stripe',icon:'💳',status:'connected',category:'Pagos'},
+  {name:'Zapier',icon:'⚡',status:'connected',category:'Automatización'},
+  {name:'Twilio',icon:'📱',status:'connected',category:'SMS'},
+  {name:'Mailgun',icon:'📧',status:'connected',category:'Email'},
+  {name:'Google Ads',icon:'🎯',status:'connected',category:'Publicidad'},
+  {name:'Facebook Ads',icon:'📘',status:'available',category:'Publicidad'},
+  {name:'Slack',icon:'💬',status:'available',category:'Comunicación'},
+  {name:'HubSpot',icon:'🔶',status:'available',category:'CRM'},
+  {name:'Shopify',icon:'🛍️',status:'available',category:'E-commerce'},
+  {name:'Google Calendar',icon:'📅',status:'connected',category:'Calendario'},
+  {name:'WhatsApp',icon:'📲',status:'connected',category:'Mensajería'},
+  {name:'Typeform',icon:'📝',status:'available',category:'Formularios'},
+];
+
+let inboxMsgs = [
+  {name:'María García',avatar:'MG',email:'maria@example.com',color:'#6c63ff',preview:'Hola, me interesa saber más sobre el plan premium…',time:'10:24',unread:true,channel:'chat'},
+  {name:'Carlos Ruiz',avatar:'CR',email:'carlos@startup.io',color:'#f7971e',preview:'¿Cuándo podemos agendar la demo?',time:'09:45',unread:true,channel:'email'},
+  {name:'Ana López',avatar:'AL',email:'ana@corp.es',color:'#43e97b',preview:'Confirmado para mañana a las 2pm ✓',time:'Ayer',unread:false,channel:'sms'},
+  {name:'Pedro Torres',avatar:'PT',email:'pedro@gmail.com',color:'#ff6584',preview:'Tengo una pregunta sobre la factura…',time:'Ayer',unread:false,channel:'email'},
+  {name:'Laura Sánchez',avatar:'LS',email:'laura@agencia.com',color:'#9d97ff',preview:'Perfecto, envíame la propuesta cuando puedas',time:'Lun',unread:false,channel:'chat'},
+];
+
+// Mensajes por conversación (clave = avatar del contacto)
+let inboxMessages = {
+  'MG': [
+    {from:'contact',text:'Hola! Vi tu anuncio y me interesa mucho el servicio. ¿Podrían darme más info?',time:'10:10'},
+    {from:'me',text:'¡Hola María! Gracias por contactarnos. Claro, con gusto te cuento todo sobre nuestros planes.',time:'10:12'},
+    {from:'contact',text:'Sí, prefiero por chat primero. ¿Qué incluye el plan premium?',time:'10:14'},
+    {from:'me',text:'El plan premium incluye: acceso ilimitado, soporte 24/7, hasta 10 usuarios. El precio es $299/mes.',time:'10:16'},
+    {from:'contact',text:'Suena muy bien. ¿Hay alguna prueba gratuita?',time:'10:22'},
+  ],
+  'CR': [{from:'contact',text:'¿Cuándo podemos agendar la demo?',time:'09:45'},{from:'me',text:'Te propongo mañana a las 10am.',time:'09:50'}],
+  'AL': [{from:'contact',text:'Confirmado para mañana a las 2pm ✓',time:'Ayer'}],
+  'PT': [{from:'contact',text:'Tengo una pregunta sobre la factura…',time:'Ayer'}],
+  'LS': [{from:'contact',text:'Perfecto, envíame la propuesta cuando puedas',time:'Lun'}],
+};
+let activeInboxId = 'MG';
+let messages = inboxMessages['MG'].slice();
+
+// Calendario
+let calYear = 2026, calMonth = 3;
+let selectedCalDay = '2026-03-08';
+let calendarEvents = {
+  '2026-03-08': [{title:'Llamada con Carlos R.',time:'10:00 – 10:30 AM',color:'#6c63ff'},{title:'Demo Producto — Ana L.',time:'2:00 – 3:00 PM',color:'#43e97b'},{title:'Revisión Semanal Equipo',time:'5:00 – 5:45 PM',color:'#f7971e'}],
+};
+const monthNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+// Perfil y notificaciones
+let userProfile = { name:'Juan', lastName:'Martínez', email:'juan@empresa.com', phone:'+34 612 345 678', notifications: { leads: true, deals: true, tasks: false, reports: true } };
+let notificationsRead = false;
+
+// ── PERSISTENCIA (API para Railway) ──
+function getState() {
+  return {
+    nextContactId, contacts, deals, tasks, tasksDone, campaigns, automations, integrations,
+    inboxMsgs, inboxMessages, activeInboxId, calYear, calMonth, selectedCalDay, calendarEvents,
+    userProfile, notificationsRead
+  };
+}
+function setState(data) {
+  if (!data || !Array.isArray(data.contacts)) return;
+  if (data.nextContactId != null) nextContactId = data.nextContactId;
+  if (data.contacts) { contacts.length = 0; contacts.push(...data.contacts); }
+  if (data.deals) deals = data.deals;
+  if (data.tasks) { tasks.length = 0; tasks.push(...(data.tasks || [])); }
+  if (data.tasksDone) { tasksDone.length = 0; tasksDone.push(...(data.tasksDone || [])); }
+  if (data.campaigns) campaigns = data.campaigns;
+  if (data.automations) automations = data.automations;
+  if (data.integrations) integrations = data.integrations;
+  if (data.inboxMsgs) inboxMsgs = data.inboxMsgs;
+  if (data.inboxMessages) inboxMessages = data.inboxMessages;
+  if (data.activeInboxId) activeInboxId = data.activeInboxId;
+  if (data.calYear != null) calYear = data.calYear;
+  if (data.calMonth != null) calMonth = data.calMonth;
+  if (data.selectedCalDay) selectedCalDay = data.selectedCalDay;
+  if (data.calendarEvents) calendarEvents = data.calendarEvents;
+  if (data.userProfile) userProfile = data.userProfile;
+  if (data.notificationsRead != null) notificationsRead = data.notificationsRead;
+  if (!inboxMessages[activeInboxId]) inboxMessages[activeInboxId] = [];
+  messages = inboxMessages[activeInboxId].slice();
+}
+let saveStateTimer;
+function saveState() {
+  clearTimeout(saveStateTimer);
+  saveStateTimer = setTimeout(() => {
+    fetch('/api/state', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(getState()) })
+      .then(r => r.ok ? r.json() : Promise.reject()).catch(() => {});
+  }, 400);
+}
+
+// ── PERFIL Y NOTIFICACIONES ──
+function saveProfile() {
+  userProfile.name = document.getElementById('profile-name').value || userProfile.name;
+  userProfile.lastName = document.getElementById('profile-lastname').value || userProfile.lastName;
+  userProfile.email = document.getElementById('profile-email').value || userProfile.email;
+  userProfile.phone = document.getElementById('profile-phone').value || userProfile.phone;
+  showToast('Perfil actualizado correctamente','success'); saveState();
+}
+function markAllNotifsRead() {
+  notificationsRead = true;
+  const dot = document.getElementById('notif-dot');
+  if (dot) dot.style.display = 'none';
+  showToast('Notificaciones marcadas como leídas','success'); saveState();
+}
+// ── BÚSQUEDA GLOBAL ──
+function openSearch() {
+  document.getElementById('search-panel').classList.add('show');
+  const inp = document.getElementById('global-search-input');
+  if (inp) { inp.value = ''; inp.focus(); runGlobalSearch(''); }
+}
+function runGlobalSearch(q) {
+  const panel = document.getElementById('search-results');
+  q = (q || '').trim().toLowerCase();
+  if (!q.length) { panel.innerHTML = '<div style="padding:16px;color:var(--text-muted);font-size:12px;">Escribe para buscar contactos o deals</div>'; return; }
+  const contactMatches = contacts.filter(c => (c.name||'').toLowerCase().includes(q) || (c.email||'').toLowerCase().includes(q));
+  const dealMatches = [];
+  pipelineStages.forEach(stage => { (deals[stage]||[]).forEach(d => { if ((d.name||'').toLowerCase().includes(q)) dealMatches.push({ ...d, stage }); }); });
+  let html = '';
+  if (contactMatches.length) html += '<div style="padding:8px 12px;font-size:10px;color:var(--text-muted);text-transform:uppercase;">Contactos</div>' + contactMatches.slice(0,5).map(c => `<div class="notif-item" onclick="document.getElementById('search-panel').classList.remove('show');nav('contacts',document.querySelector('.nav-item[onclick*=\\'contacts\\']'));showToast('${(c.name||'').replace(/'/g,"\\'")}','info')"><div class="avatar" style="width:28px;height:28px;font-size:11px;">${c.avatar}</div><div><div style="font-size:13px;">${c.name}</div><div style="font-size:11px;color:var(--text-muted);">${c.email}</div></div></div>`).join('');
+  if (dealMatches.length) html += '<div style="padding:8px 12px;font-size:10px;color:var(--text-muted);text-transform:uppercase;">Deals</div>' + dealMatches.slice(0,5).map(d => `<div class="notif-item" onclick="document.getElementById('search-panel').classList.remove('show');nav('pipeline',document.querySelector('.nav-item[onclick*=\\'pipeline\\']'));showToast('Deal: ${(d.name||'').replace(/'/g,"\\'")}','info')"><i class="fas fa-layer-group" style="color:var(--accent);margin-right:8px;"></i><div><div style="font-size:13px;">${d.name}</div><div style="font-size:11px;color:var(--text-muted);">${d.value} · ${d.stage}</div></div></div>`).join('');
+  if (!html) html = '<div style="padding:16px;color:var(--text-muted);font-size:12px;">Sin resultados</div>';
+  panel.innerHTML = html;
+}
+document.addEventListener('keydown', function(e) {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); openSearch(); }
+});
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('#search-panel') && !e.target.closest('#topbar-search') && !e.target.closest('.search-bar')) document.getElementById('search-panel').classList.remove('show');
+});
+// ── MODAL ──
+function switchModalForm(type) {
+  document.getElementById('form-contact').style.display = type === 'contact' ? 'block' : 'none';
+  document.getElementById('form-deal').style.display = type === 'deal' ? 'block' : 'none';
+  document.getElementById('form-task').style.display = type === 'task' ? 'block' : 'none';
+  document.getElementById('modal-title').textContent = type === 'contact' ? 'Nuevo Contacto' : type === 'deal' ? 'Nuevo Deal' : 'Nueva Tarea';
+  document.getElementById('modal-submit').innerHTML = '<i class="fas fa-check"></i> Crear';
+  if (type === 'deal') fillDealContactSelect();
+}
+function fillDealContactSelect() {
+  const sel = document.getElementById('d-contact');
+  if (!sel) return;
+  sel.innerHTML = contacts.map(c => `<option value="${c.avatar}">${c.name}</option>`).join('');
+}
+function submitModalForm() {
+  const type = document.getElementById('modal-type').value;
+  if (type === 'contact') {
+    const name = (document.getElementById('c-name').value || '').trim();
+    const last = (document.getElementById('c-lastname').value || '').trim();
+    if (!name && !last) { showToast('Nombre o apellido requerido','info'); return; }
+    const fullName = [name, last].filter(Boolean).join(' ');
+    const avatar = fullName.split(' ').map(s=>s[0]).join('').toUpperCase().slice(0,2);
+    const colors = ['#6c63ff','#f7971e','#43e97b','#ff6584','#9d97ff','#38f9d7'];
+    contacts.push({ id: ++nextContactId, name: fullName, email: document.getElementById('c-email').value||'', phone: document.getElementById('c-phone').value||'', status: document.getElementById('c-status').value, source: document.getElementById('c-source').value, score: 50, date: new Date().toISOString().slice(0,10), avatar, color: colors[contacts.length % colors.length] });
+    document.getElementById('c-name').value = document.getElementById('c-lastname').value = document.getElementById('c-email').value = document.getElementById('c-phone').value = document.getElementById('c-notes').value = '';
+    showToast('Contacto creado correctamente','success');
+    renderContacts(); updateNavBadges(); saveState();
+  } else if (type === 'deal') {
+    const name = (document.getElementById('d-name').value || '').trim();
+    if (!name) { showToast('Nombre del deal requerido','info'); return; }
+    const stage = document.getElementById('d-stage').value;
+    const contact = document.getElementById('d-contact').value;
+    if (!deals[stage]) deals[stage] = [];
+    deals[stage].push({ name, value: document.getElementById('d-value').value || '$0', tags: ['blue'], contact });
+    document.getElementById('d-name').value = document.getElementById('d-value').value = '';
+    showToast('Deal creado correctamente','success');
+    renderPipeline(); saveState();
+  } else if (type === 'task') {
+    const text = (document.getElementById('t-text').value || '').trim();
+    if (!text) { showToast('Descripción de la tarea requerida','info'); return; }
+    tasks.push({ text, priority: document.getElementById('t-priority').value, done: false });
+    document.getElementById('t-text').value = '';
+    showToast('Tarea creada','success');
+    renderTasks(); updateNavBadges(); saveState();
+  }
+  closeModal();
+}
+function showModal(type) {
+  const t = type || (document.querySelector('.page.active')?.id?.replace('page-','') === 'pipeline' ? 'deal' : document.querySelector('.page.active')?.id?.replace('page-','') === 'tasks' ? 'task' : 'contact');
+  document.getElementById('modal-type').value = t;
+  switchModalForm(t);
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+// ── RENDER FUNCTIONS ──
+function getContactsFiltered() {
+  const tab = document.querySelector('#page-contacts .tabs .tab.active')?.textContent?.trim() || 'Todos';
+  const search = (document.querySelector('#page-contacts .search-bar input')?.value || '').toLowerCase();
+  let list = contacts;
+  if (tab === 'Leads') list = list.filter(c => c.status === 'warm');
+  else if (tab === 'Clientes') list = list.filter(c => c.status === 'active');
+  else if (tab === 'Inactivos') list = list.filter(c => c.status === 'inactive');
+  if (search) list = list.filter(c => (c.name||'').toLowerCase().includes(search) || (c.email||'').toLowerCase().includes(search) || (c.phone||'').includes(search));
+  return list;
+}
+function updateNavBadges() {
+  const contactBadge = document.querySelector('.nav-item[onclick*="contacts"] .nav-badge.green');
+  if (contactBadge) contactBadge.textContent = contacts.length;
+  const taskBadge = document.querySelector('.nav-item[onclick*="tasks"] .nav-badge');
+  if (taskBadge && !taskBadge.classList.contains('green')) taskBadge.textContent = tasks.filter(t=>!t.done).length;
+}
+
+function renderContacts() {
+  const tbody = document.getElementById('contacts-tbody');
+  if(!tbody) return;
+  const list = getContactsFiltered();
+  tbody.innerHTML = list.map(c => {
+    const statusLabel = c.status==='active'?'Activo':c.status==='warm'?'Tibio':'Inactivo';
+    const statusClass = c.status==='active'?'active':c.status==='warm'?'warm':'inactive';
+    const sourceClass = c.source==='web'?'web':c.source==='phone'?'phone':c.source==='email'?'email':'social';
+    const scoreColor = c.score>80?'#43e97b':c.score>60?'#f7971e':'#ff6584';
+    return `<tr>
+      <td><input type="checkbox" style="accent-color:var(--accent);"></td>
+      <td><div class="contact-name">
+        <div class="contact-avatar" style="background:${c.color}22;color:${c.color};">${c.avatar}</div>
+        <span style="font-weight:500;">${c.name}</span>
+      </div></td>
+      <td style="color:var(--text-secondary);">${c.email}</td>
+      <td style="color:var(--text-secondary);">${c.phone}</td>
+      <td><span class="status-dot ${statusClass}"></span>${statusLabel}</td>
+      <td><span class="source-badge ${sourceClass}">${c.source}</span></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="score-bar"><div class="score-fill" style="width:${c.score}%;background:${scoreColor};"></div></div>
+          <span style="font-size:12px;font-weight:700;color:${scoreColor};">${c.score}</span>
+        </div>
+      </td>
+      <td style="color:var(--text-muted);font-size:12px;">${c.date}</td>
+      <td>
+        <div style="display:flex;gap:4px;">
+          <button class="btn btn-ghost btn-sm" style="padding:4px 8px;" title="Email" data-email="${(c.email||'').replace(/"/g,'&quot;')}" onclick="var e=this.getAttribute('data-email');if(e)location.href='mailto:'+e"><i class="fas fa-envelope"></i></button>
+          <button class="btn btn-ghost btn-sm" style="padding:4px 8px;" title="Llamar" data-phone="${(c.phone||'').replace(/"/g,'&quot;')}" onclick="var p=this.getAttribute('data-phone');if(p)location.href='tel:'+p"><i class="fas fa-phone"></i></button>
+          <button class="btn btn-ghost btn-sm" style="padding:4px 8px;" title="Ver" onclick="showToast('Contacto: ${(c.name||"").replace(/"/g,'&quot;')}','info')"><i class="fas fa-eye"></i></button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+const pipelineStages = ['Nuevo Lead','Calificado','Propuesta','Negociación','Cerrado ✓'];
+function moveDeal(fromStage, cardIndex, toStage) {
+  if (!deals[fromStage] || !deals[toStage] || fromStage === toStage) return;
+  const card = deals[fromStage].splice(cardIndex, 1)[0];
+  deals[toStage].push(card);
+  renderPipeline(); showToast('Deal movido a '+toStage,'success'); saveState();
+}
+function renderPipeline() {
+  const board = document.getElementById('pipeline-board');
+  if(!board) return;
+  const tagColors = {blue:'blue',pink:'pink',green:'green',orange:'orange'};
+  board.innerHTML = pipelineStages.map(col => {
+    const cards = deals[col] || [];
+    return `<div class="pipeline-col">
+      <div class="pipeline-col-header">
+        <span class="pipeline-col-title">${col}</span>
+        <span class="pipeline-count">${cards.length}</span>
+      </div>
+      <div class="pipeline-col-body">
+        ${cards.map((d, idx)=>`
+          <div class="deal-card">
+            <div class="deal-name">${d.name}</div>
+            <div class="deal-meta">
+              <span class="deal-value">${d.value}</span>
+              <div class="deal-avatar">${d.contact}</div>
+            </div>
+            <div class="deal-tags">${(d.tags||[]).map(t=>'<span class="tag '+t+'">'+t+'</span>').join('')}</div>
+            <div style="margin-top:8px;">
+              <select class="form-select" style="padding:4px 8px;font-size:11px;" onchange="moveDeal('${col}',${idx},this.value);this.selectedIndex=0;">
+                <option value="">Mover a…</option>
+                ${pipelineStages.filter(s=>s!==col).map(s=>`<option value="${s}">${s}</option>`).join('')}
+              </select>
+            </div>
+          </div>`).join('')}
+        <div style="text-align:center;padding:8px;">
+          <button class="btn btn-ghost btn-sm" style="width:100%;border-style:dashed;" onclick="showModal('deal')">
+            <i class="fas fa-plus"></i>
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  const statEls = document.querySelectorAll('#pipeline-stats .pipeline-stat-num');
+  pipelineStages.forEach((s,i)=>{ if(statEls[i]) statEls[i].textContent = (deals[s]||[]).length; });
+}
+
+function renderInbox() {
+  const list = document.getElementById('inbox-list');
+  if(!list) return;
+  list.innerHTML = inboxMsgs.map((m) => `
+    <div class="inbox-item ${m.unread?'unread':''}" data-avatar="${m.avatar}" data-name="${(m.name||'').replace(/"/g,'&quot;')}" data-email="${(m.email||m.preview||'').replace(/"/g,'&quot;')}" onclick="selectInboxItem(this)">
+      <div class="contact-avatar" style="background:${m.color}22;color:${m.color};width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;">${m.avatar}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-weight:${m.unread?700:500};font-size:13px;">${m.name}</span>
+          <span class="inbox-time">${m.time}</span>
+        </div>
+        <div class="inbox-preview">${m.preview}</div>
+      </div>
+    </div>`).join('');
+  if (!inboxMessages[activeInboxId]) inboxMessages[activeInboxId] = [];
+  messages = inboxMessages[activeInboxId].slice();
+  updateConvPanelHeader();
+  renderMessages();
+}
+
+function selectInboxItem(el) {
+  document.querySelectorAll('.inbox-item').forEach(i=>i.style.background='');
+  el.style.background = 'var(--bg-hover)';
+  activeInboxId = el.getAttribute('data-avatar') || 'MG';
+  if (!inboxMessages[activeInboxId]) inboxMessages[activeInboxId] = [];
+  messages = inboxMessages[activeInboxId].slice();
+  updateConvPanelHeader();
+  renderMessages();
+}
+function updateConvPanelHeader() {
+  const m = inboxMsgs.find(x => x.avatar === activeInboxId);
+  const panel = document.getElementById('conv-panel');
+  if (!panel) return;
+  let h = panel.querySelector('.avatar');
+  if (h) { h.textContent = activeInboxId; h.nextElementSibling && (h.nextElementSibling.innerHTML = '<div style="font-weight:600;font-size:14px;">' + (m ? m.name : activeInboxId) + '</div><div style="font-size:12px;color:var(--text-muted);">' + (m && m.email ? m.email : '') + ' · <span style="color:#43e97b;">● Activa ahora</span></div>'); }
+}
+
+function renderMessages() {
+  const area = document.getElementById('messages-area');
+  if(!area) return;
+  area.innerHTML = messages.map(m => `
+    <div style="display:flex;${m.from==='me'?'justify-content:flex-end;':''}">
+      <div style="max-width:65%;background:${m.from==='me'?'var(--accent)':'var(--bg-card)'};border:1px solid ${m.from==='me'?'transparent':'var(--border)'};border-radius:${m.from==='me'?'14px 14px 4px 14px':'14px 14px 14px 4px'};padding:10px 14px;">
+        <div style="font-size:13px;line-height:1.5;">${m.text}</div>
+        <div style="font-size:10px;color:${m.from==='me'?'rgba(255,255,255,.6)':'var(--text-muted)'};margin-top:4px;text-align:right;">${m.time}</div>
+      </div>
+    </div>`).join('');
+  area.scrollTop = area.scrollHeight;
+}
+
+function sendMsg() {
+  const input = document.getElementById('msg-input');
+  if(!input||!input.value.trim()) return;
+  const msg = {from:'me',text:input.value.trim(),time:'Ahora'};
+  if (!inboxMessages[activeInboxId]) inboxMessages[activeInboxId] = [];
+  inboxMessages[activeInboxId].push(msg);
+  messages = inboxMessages[activeInboxId].slice();
+  input.value = '';
+  renderMessages(); saveState();
+}
+
+function renderCampaigns() {
+  const list = document.getElementById('campaign-list');
+  if(!list) return;
+  list.innerHTML = campaigns.map(c => `
+    <div class="campaign-item">
+      <div style="width:8px;height:8px;border-radius:50%;background:${c.color};flex-shrink:0;${c.status==='Activa'?'box-shadow:0 0 6px '+c.color:''}"></div>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:600;">${c.name}</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${c.type.toUpperCase()} · ${c.sent>0?c.sent.toLocaleString()+' enviados':'No enviada'}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,60px);gap:4px;text-align:center;">
+        <div><div style="font-size:13px;font-weight:700;">${c.opens}</div><div style="font-size:10px;color:var(--text-muted);">Apertura</div></div>
+        <div><div style="font-size:13px;font-weight:700;">${c.clicks}</div><div style="font-size:10px;color:var(--text-muted);">Clics</div></div>
+        <div><div style="font-size:13px;font-weight:700;">${c.conv}</div><div style="font-size:10px;color:var(--text-muted);">Conv.</div></div>
+      </div>
+      <span style="font-size:11px;padding:3px 10px;border-radius:6px;font-weight:600;background:${c.status==='Activa'?'rgba(67,233,123,.15)':c.status==='Programada'?'rgba(247,151,30,.15)':'rgba(108,99,255,.15)'};color:${c.status==='Activa'?'#43e97b':c.status==='Programada'?'#f7971e':'#9d97ff'};">${c.status}</span>
+      <button class="btn btn-ghost btn-sm"><i class="fas fa-ellipsis-h"></i></button>
+    </div>`).join('');
+}
+
+function renderAutomation() {
+  const list = document.getElementById('automation-list');
+  if(!list) return;
+  list.innerHTML = automations.map(a => `
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .15s;" onmouseover="this.style.borderColor='${a.color}'" onmouseout="this.style.borderColor='var(--border)'">
+      <div style="width:10px;height:10px;border-radius:50%;background:${a.status?a.color:'var(--text-muted)'};${a.status?'box-shadow:0 0 8px '+a.color+'88':''}flex-shrink:0;"></div>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:600;">${a.name}</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Trigger: ${a.trigger} · ${a.actions} acciones</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0;">
+        <div style="font-size:14px;font-weight:700;font-family:Syne;">${a.runs}</div>
+        <div style="font-size:10px;color:var(--text-muted);">ejecuciones</div>
+      </div>
+    </div>`).join('');
+}
+
+function completeTask(index) {
+  if (index < 0 || index >= tasks.length) return;
+  const t = tasks.splice(index, 1)[0];
+  t.done = true;
+  tasksDone.push(t);
+  renderTasks(); updateNavBadges(); saveState();
+}
+function renderTasks() {
+  const pending = document.getElementById('tasks-pending');
+  const done = document.getElementById('tasks-done');
+  if(!pending||!done) return;
+  const priorityColor = {high:'#ff6584',medium:'#f7971e',low:'#43e97b'};
+  const pendingList = tasks.filter(t=>!t.done);
+  pending.innerHTML = pendingList.map((t,i) => {
+    const globalIndex = tasks.indexOf(t);
+    return `<div style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px;">
+      <input type="checkbox" style="accent-color:var(--accent);width:16px;height:16px;flex-shrink:0;" onchange="completeTask(${globalIndex});this.disabled=true">
+      <span style="font-size:13px;flex:1;">${t.text}</span>
+      <span style="width:8px;height:8px;border-radius:50%;background:${priorityColor[t.priority]};flex-shrink:0;"></span>
+    </div>`;
+  }).join('');
+  done.innerHTML = tasksDone.map(t => `
+    <div style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px;opacity:0.6;">
+      <input type="checkbox" checked style="accent-color:var(--accent);width:16px;height:16px;flex-shrink:0;">
+      <span style="font-size:13px;flex:1;text-decoration:line-through;color:var(--text-muted);">${t.text}</span>
+    </div>`).join('');
+
+  const tl = document.getElementById('task-list');
+  if(tl) tl.innerHTML = tasks.filter(t=>!t.done).slice(0,4).map((t,i) => {
+    const idx = tasks.indexOf(t);
+    return `<div style="display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--border);">
+      <input type="checkbox" style="accent-color:var(--accent);" onchange="completeTask(${idx});this.disabled=true;this.nextElementSibling.style.textDecoration='line-through';this.nextElementSibling.style.color='var(--text-muted)'">
+      <span style="font-size:13px;flex:1;">${t.text}</span>
+      <span style="font-size:10px;padding:2px 8px;border-radius:5px;background:${t.priority==='high'?'rgba(255,101,132,.15)':t.priority==='medium'?'rgba(247,151,30,.15)':'rgba(67,233,123,.15)'};color:${t.priority==='high'?'#ff6584':t.priority==='medium'?'#f7971e':'#43e97b'};font-weight:600;">${t.priority}</span>
+    </div>`;
+  }).join('');
+}
+
+function calPrevMonth() {
+  calMonth--;
+  if (calMonth < 1) { calMonth = 12; calYear--; }
+  renderCalendar();
+}
+function calNextMonth() {
+  calMonth++;
+  if (calMonth > 12) { calMonth = 1; calYear++; }
+  renderCalendar();
+}
+function showCalEventModal() {
+  const d = selectedCalDay || (calYear+'-'+calMonth+'-'+(new Date().getDate()));
+  const [y,m,day] = d.split('-').map(Number);
+  document.getElementById('cal-event-date').value = y + '-' + String(m).padStart(2,'0') + '-' + String(day||1).padStart(2,'0');
+  document.getElementById('cal-event-title').value = '';
+  document.getElementById('cal-event-time').value = '10:00';
+  document.getElementById('cal-event-modal').classList.add('show');
+}
+function addCalEvent() {
+  const dateVal = document.getElementById('cal-event-date').value;
+  const title = (document.getElementById('cal-event-title').value || '').trim();
+  const time = document.getElementById('cal-event-time').value || '10:00';
+  if (!title) { showToast('Título requerido','info'); return; }
+  const dateKey = dateVal; // YYYY-MM-DD
+  if (!calendarEvents[dateKey]) calendarEvents[dateKey] = [];
+  calendarEvents[dateKey].push({ title, time: time + ' – ' + time, color: '#6c63ff' });
+  document.getElementById('cal-event-modal').classList.remove('show');
+  selectedCalDay = dateKey;
+  renderCalendar();
+  showToast('Evento agregado','success'); saveState();
+}
+function selectCalDay(day, otherMonth) {
+  if (otherMonth) return;
+  selectedCalDay = calYear + '-' + String(calMonth).padStart(2,'0') + '-' + String(day).padStart(2,'0');
+  renderCalendar();
+}
+function renderCalendar() {
+  const grid = document.getElementById('calendar-grid');
+  const label = document.getElementById('cal-month-label');
+  const eventsList = document.getElementById('cal-events-list');
+  const dayLabel = document.getElementById('cal-events-day-label');
+  if (label) label.textContent = monthNames[calMonth-1] + ' ' + calYear;
+  const first = new Date(calYear, calMonth - 1, 1);
+  const last = new Date(calYear, calMonth, 0);
+  const startPad = (first.getDay() + 6) % 7;
+  const days = [];
+  const prevLast = new Date(calYear, calMonth - 1, 0).getDate();
+  for (let i = 0; i < startPad; i++) days.push({ d: prevLast - startPad + i + 1, other: true });
+  for (let d = 1; d <= last.getDate(); d++) days.push({ d, other: false });
+  const total = days.length < 42 ? 42 - days.length : 0;
+  for (let i = 0; i < total; i++) days.push({ d: i + 1, other: true });
+  const today = new Date();
+  const todayKey = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
+  if (grid) grid.innerHTML = days.map(({d,other}) => {
+    const key = other ? '' : calYear + '-' + String(calMonth).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+    const hasEvent = key && calendarEvents[key] && calendarEvents[key].length;
+    const isToday = key === todayKey;
+    const isSelected = key === selectedCalDay;
+    return `<div class="cal-day ${isToday ? 'today' : ''} ${hasEvent ? 'has-event' : ''} ${other ? 'other-month' : ''} ${isSelected ? 'today' : ''}" onclick="selectCalDay(${d},${other})" data-key="${key||''}">${d}</div>`;
+  }).join('');
+  if (dayLabel) dayLabel.textContent = selectedCalDay ? ('del ' + selectedCalDay.replace(/-/g,'/')) : 'de Hoy';
+  if (eventsList) {
+    const key = selectedCalDay || todayKey;
+    const events = calendarEvents[key] || [];
+    eventsList.innerHTML = events.length ? events.map(ev => `
+      <div style="display:flex;gap:12px;align-items:center;">
+        <div style="width:3px;height:40px;background:${ev.color};border-radius:2px;flex-shrink:0;"></div>
+        <div><div style="font-size:13px;font-weight:600;">${ev.title}</div><div style="font-size:11px;color:var(--text-muted);">${ev.time}</div></div>
+      </div>`).join('') : '<div style="font-size:12px;color:var(--text-muted);">Sin eventos este día</div>';
+  }
+}
+
+function renderIntegrations() {
+  const grid = document.getElementById('integrations-grid');
+  if(!grid) return;
+  grid.innerHTML = integrations.map(i => `
+    <div class="card" style="cursor:pointer;transition:all .2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+      <div class="card-body" style="text-align:center;padding:20px;">
+        <div style="font-size:32px;margin-bottom:10px;">${i.icon}</div>
+        <div style="font-weight:700;font-size:14px;">${i.name}</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px;margin-bottom:12px;">${i.category}</div>
+        <button class="btn ${i.status==='connected'?'btn-success':'btn-primary'} btn-sm" style="width:100%;" onclick="event.stopPropagation();showToast('${i.name}: ${i.status==='connected'?'Conexión activa':'Conectando...'}','${i.status==='connected'?'success':'info'}')">${i.status==='connected'?'✓ Conectado':'Conectar'}</button>
+      </div>
+    </div>`).join('');
+}
+
+// ── NAVIGATION ──
+function nav(page, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('page-title').textContent = el.textContent.trim().replace(/\d+/g,'').trim();
+  // Render page-specific content
+  if(page==='contacts') renderContacts();
+  if(page==='pipeline') renderPipeline();
+  if(page==='inbox') renderInbox();
+  if(page==='campaigns') renderCampaigns();
+  if(page==='automation') renderAutomation();
+  if(page==='tasks') renderTasks();
+  if(page==='calendar') renderCalendar();
+  if(page==='integrations') renderIntegrations();
+  if(page==='settings') {
+    const n = document.getElementById('profile-name'); if(n) n.value = userProfile.name;
+    const ln = document.getElementById('profile-lastname'); if(ln) ln.value = userProfile.lastName;
+    const em = document.getElementById('profile-email'); if(em) em.value = userProfile.email;
+    const ph = document.getElementById('profile-phone'); if(ph) ph.value = userProfile.phone;
+  }
+}
+
+function activateTab(el) {
+  el.closest('.tabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── NOTIFICATIONS ──
+let notifOpen = false;
+function toggleNotif() {
+  notifOpen = !notifOpen;
+  document.getElementById('notif-panel').classList.toggle('show', notifOpen);
+}
+document.addEventListener('click', e => {
+  if(!e.target.closest('#notif-panel') && !e.target.closest('.icon-btn')) {
+    notifOpen = false;
+    document.getElementById('notif-panel').classList.remove('show');
+  }
+});
+
+// ── MODAL ──
+function showModal() { document.getElementById('modal-overlay').classList.add('show'); }
+function closeModal() { document.getElementById('modal-overlay').classList.remove('show'); }
+
+// ── TOAST ──
+let toastTimer;
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  const m = document.getElementById('toast-msg');
+  t.className = `toast ${type}`;
+  m.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// ── INIT (cargar estado persistido si hay backend) ──
+function initUI() {
+  renderTasks();
+  renderCalendar();
+  updateNavBadges();
+  if (document.getElementById('contacts-tbody')) renderContacts();
+  if (document.getElementById('pipeline-board')) renderPipeline();
+  if (document.getElementById('notif-dot') && notificationsRead) document.getElementById('notif-dot').style.display = 'none';
+}
+fetch('/api/state').then(r => r.status === 404 ? null : r.json()).then(data => {
+  if (data && Array.isArray(data.contacts)) setState(data);
+  initUI();
+}).catch(() => initUI());
+
+// Mini chart bar hover effect already handled by CSS
+</script>
+</body>
+</html>
